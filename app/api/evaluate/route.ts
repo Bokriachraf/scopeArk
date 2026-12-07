@@ -1,4 +1,5 @@
 import { buildReport } from "@/lib/analysis";
+import { createHandoff } from "@/lib/handoff";
 import type { AnswerInput } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export async function POST(req: Request) {
       name: typeof b.name === "string" ? b.name.slice(0, 60) : undefined,
       answers,
     });
+    const handoff = createHandoff(report);
+    if (handoff) report.handoff = handoff;
     return Response.json(report, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "Âge non pris en charge." }, { status: 400 });

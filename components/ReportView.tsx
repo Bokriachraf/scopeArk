@@ -8,6 +8,8 @@ import { BAND_INFO, DOMAIN_SHORT } from "@/lib/meta";
 import { encodeReport } from "@/lib/share";
 import type { Rating, Report } from "@/lib/types";
 
+const CODALOG_URL = process.env.NEXT_PUBLIC_CODALOG_URL || "https://codalog.vercel.app";
+
 const RATING_CLASS: Record<Rating, string> = {
   Acquis: "chip-ok",
   Fragile: "chip-mid",
@@ -61,6 +63,7 @@ export default function ReportView({
   const [priorites, setPriorites] = useState(report.parent.priorites);
   const [etape, setEtape] = useState(report.parent.prochaineEtape);
   const [status, setStatus] = useState("");
+  const [ctaMasque, setCtaMasque] = useState(false);
 
   async function copyLink() {
     try {
@@ -353,6 +356,38 @@ export default function ReportView({
         diagnostic définitif. Tenir compte de l'année scolaire, des notions déjà étudiées et des
         conditions de passation.
       </div>
+
+      {!embedded && report.handoff && !ctaMasque && (
+        <section className="cta no-print">
+          <h2>Et maintenant ?</h2>
+          <p>
+            Envie d'être accompagné ? <strong>Codalog</strong> propose des cours individuels de
+            mathématiques en visio, construits à partir de ce diagnostic.
+          </p>
+          <ul>
+            <li>Un plan de travail personnalisé selon les résultats ci-dessus</li>
+            <li>Tarif : 10 CAD de l'heure au Canada, 10 € de l'heure en France</li>
+            <li>Forfaits : 4 h pour 40 ou 8 h par mois pour 80</li>
+          </ul>
+          <div className="actions">
+            <a
+              className="btn-link primary"
+              href={`${CODALOG_URL}/register#d=${report.handoff}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Continuer avec Codalog
+            </a>
+            <button className="secondary" onClick={() => setCtaMasque(true)}>
+              Non merci
+            </button>
+          </div>
+          <p className="small">
+            L'inscription est faite par un parent ou tuteur légal. Le résumé de ce diagnostic
+            reste dans votre navigateur : Codalog ne l'enregistre que si le parent l'autorise.
+          </p>
+        </section>
+      )}
 
       <div className="actions no-print">
         <button className="primary" onClick={() => window.print()}>

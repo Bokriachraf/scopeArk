@@ -151,4 +151,6 @@ export interface Report {
   strategies: StrategyIndicator[];
   plan: RemediationItem[];
   parent: { forces: string; priorites: string; prochaineEtape: string };
+  /** Résumé signé (JWT HS256) à transmettre à Codalog. Absent si le secret n'est pas configuré. */
+  handoff?: string;
 }

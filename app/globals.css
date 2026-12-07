@@ -610,6 +610,47 @@ th.center {
   color: #1b6b4a;
 }
 
+/* ---------- Invitation à continuer avec Codalog ---------- */
+.cta {
+  margin: 28px 0 8px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #14304a, #0f5c4e);
+  color: #e9f4f1;
+}
+.cta h2 {
+  margin-top: 0;
+  color: #fff;
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+.cta p,
+.cta li {
+  color: #d3e6e1;
+}
+.cta ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+.cta .small {
+  color: #a9c8c1;
+  margin-top: 14px;
+}
+.cta .btn-link.primary {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+.cta .btn-link.primary:hover {
+  background: #e8f3ef;
+}
+.cta .secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.cta .secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
   .page {
