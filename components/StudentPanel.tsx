@@ -42,7 +42,10 @@ export default function StudentPanel({ code, room }: { code: string; room: RoomA
     () =>
       room.subscribe("status-request", () => {
         if (lastProgress.current) room.send("progress", lastProgress.current);
-        if (reportRef.current) room.send("report", { report: reportRef.current });
+        if (reportRef.current) {
+          const { handoff: _handoff, ...pourLeProf } = reportRef.current;
+          room.send("report", { report: pourLeProf });
+        }
       }),
     [room.subscribe, room.send]
   );
@@ -61,7 +64,9 @@ export default function StudentPanel({ code, room }: { code: string; room: RoomA
     sessionStorage.setItem(`${prefix}:report`, JSON.stringify(r));
     reportRef.current = r;
     setReport(r);
-    room.send("report", { report: r });
+    // Le résumé signé pour Codalog reste chez l'élève : le prof n'en a pas besoin
+    const { handoff: _handoff, ...pourLeProf } = r;
+    room.send("report", { report: pourLeProf });
     if (profile) {
       const done: LiveProgress = {
         ...(lastProgress.current ?? {
@@ -97,7 +102,7 @@ export default function StudentPanel({ code, room }: { code: string; room: RoomA
     return (
       <div>
         <div className="note">Test terminé. Ton prof voit aussi ce rapport.</div>
-        <ReportView report={report} embedded />
+        <ReportView report={report} embedded showCta />
       </div>
     );
   }

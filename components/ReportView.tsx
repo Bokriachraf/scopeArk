@@ -54,9 +54,12 @@ function ScoreRing({ percent, correct, total }: { percent: number; correct: numb
 export default function ReportView({
   report,
   embedded = false,
+  showCta,
 }: {
   report: Report;
   embedded?: boolean;
+  /** Affiche l'invitation « Continuer avec Codalog ». Par défaut : oui en mode solo, non en salle. */
+  showCta?: boolean;
 }) {
   const [notes, setNotes] = useState("");
   const [forces, setForces] = useState(report.parent.forces);
@@ -360,7 +363,7 @@ export default function ReportView({
         conditions de passation.
       </div>
 
-      {!embedded && report.handoff && !ctaMasque && (
+      {(showCta ?? !embedded) && report.handoff && !ctaMasque && (
         <section className="cta no-print">
           <h2>Et maintenant ?</h2>
           <p>
