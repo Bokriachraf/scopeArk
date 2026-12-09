@@ -15,7 +15,13 @@ export default function TestPage() {
       router.replace("/");
       return;
     }
-    setProfile(JSON.parse(raw) as Profile);
+    const parsed = JSON.parse(raw) as Profile;
+    if (!parsed.testId) {
+      // Ancien format (avant le choix du pays) : on repart de l'accueil
+      router.replace("/");
+      return;
+    }
+    setProfile(parsed);
   }, [router]);
 
   if (!profile) {

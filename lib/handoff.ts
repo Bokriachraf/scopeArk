@@ -18,14 +18,17 @@ export function createHandoff(report: Report): string | null {
   const iat = Math.floor(Date.now() / 1000);
   const payload = {
     iss: "scopeark",
-    v: 1,
+    v: 2,
     iat,
     exp: iat + 14 * 24 * 3600,
+    country: report.country,
     age: report.age,
     band: report.band,
-    level: report.levelLabel,
+    // Niveau complet du test, ex. « 3ème année secondaire · Mathématiques · 1er trimestre »
+    level: report.contexte,
+    mastery: report.levelLabel,
     pct: report.score.percent,
-    dom: report.domains.map((d) => ({ k: d.domain, p: d.percent, r: d.rating })),
+    dom: report.domains.map((d) => ({ k: d.domain, l: d.label, p: d.percent, r: d.rating })),
     plan: report.plan.map((p) => p.notion),
   };
 

@@ -2,38 +2,29 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import { BAND_INFO, bandForAge } from "@/lib/meta";
-
-const AGES = [12, 13, 14, 15, 16, 17];
+import TestSelector from "@/components/TestSelector";
+import type { StartPayload } from "@/components/TestSelector";
 
 export default function Home() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [age, setAge] = useState<number | null>(null);
 
-  function start(e: FormEvent) {
-    e.preventDefault();
-    if (!age) return;
-    sessionStorage.setItem("scopeark:profile", JSON.stringify({ name: name.trim(), age }));
+  function start(p: StartPayload) {
+    sessionStorage.setItem("scopeark:profile", JSON.stringify(p));
     sessionStorage.removeItem("scopeark:progress");
     sessionStorage.removeItem("scopeark:report");
     router.push("/test");
   }
-
-  const band = age ? bandForAge(age) : null;
 
   return (
     <main className="home">
       <section className="hero">
         <h1>Diagnostic de mathématiques</h1>
         <p>
-          Un court test adapté à ton âge pour repérer tes points forts et les notions à travailler.
-          Programme québécois, secondaire.
+          Un court test adapté à ton pays et à ton niveau pour repérer tes points forts et les
+          notions à travailler.
         </p>
         <ul className="pills">
-          <li>10 questions à choix</li>
+          <li>10 à 12 questions à choix</li>
           <li>15 à 25 minutes</li>
           <li>Sans compte</li>
           <li>Rien n'est enregistré</li>
@@ -41,54 +32,14 @@ export default function Home() {
       </section>
 
       <div className="cards">
-        <form className="card" onSubmit={start}>
+        <div className="card">
           <h2>Passer le test seul</h2>
-
-          <label className="field">
-            Prénom (facultatif)
-            <input
-              type="text"
-              value={name}
-              maxLength={60}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ton prénom"
-              autoComplete="given-name"
-            />
-          </label>
-
-          <div className="field">
-            Ton âge
-            <div className="age-grid">
-              {AGES.map((a) => (
-                <button
-                  type="button"
-                  key={a}
-                  className={`age ${age === a ? "selected" : ""}`}
-                  onClick={() => setAge(a)}
-                  aria-pressed={age === a}
-                >
-                  {a} ans
-                </button>
-              ))}
-            </div>
-            {band && (
-              <div className="small" style={{ marginTop: 8 }}>
-                Niveau du test : {BAND_INFO[band].label} ({BAND_INFO[band].ages})
-              </div>
-            )}
-          </div>
-
+          <TestSelector onStart={start} />
           <div className="note">
             Choisis la réponse qui te semble juste, ou « Je ne sais pas » si tu n'es pas sûr :
             c'est utile pour comprendre où t'aider.
           </div>
-
-          <div className="actions">
-            <button className="primary" type="submit" disabled={!age}>
-              Commencer le test
-            </button>
-          </div>
-        </form>
+        </div>
 
         <aside className="card card-side">
           <h2>Séance avec un prof</h2>

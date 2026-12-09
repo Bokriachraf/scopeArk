@@ -76,6 +76,43 @@ lib/
   types.ts
 ```
 
+## Catalogue de tests (pays, niveaux, sections)
+
+L'élève choisit d'abord son **pays**, puis :
+
+| Pays | Choix suivant | Test |
+|---|---|---|
+| Canada, France | l'âge (12 à 17 ans) | `age-12-13`, `age-14-15`, `age-16-17` |
+| Standard (programme tunisien) | l'année (7ème, 8ème, 9ème de base ; 1ère à 4ème secondaire), puis la **section** pour les 3ème et 4ème | `std-3sec-math`, `std-3sec-exp`, `std-3sec-tech`, `std-3sec-info`, `std-3sec-eco`, `std-3sec-lettres` |
+
+Disponibles aujourd'hui : les trois tests par âge et les **6 sections de la 3ème année secondaire (1er trimestre)**.
+Les autres niveaux sont listés avec la mention « bientôt ».
+
+```
+lib/catalog/
+  countries.ts   pays, niveaux, sections, résolution vers un id de test (SANS réponses : utilisable côté navigateur)
+  errors.ts      catalogue des types d'erreurs (libellé, notion, objectif de remédiation)
+  registry.ts    registre SERVEUR de tous les tests (avec corrigés) + vérifications de cohérence
+  tests/
+    builder.ts          mcq() : construit une question (ordre des options sans lien avec la bonne réponse)
+    age-bands.ts        tests Canada / France par tranche d'âge
+    std-3sec-*.ts       un fichier par section de la 3ème année secondaire
+```
+
+Un test = des **domaines** (chacun avec libellé, libellé court pour le radar et piste de remédiation)
+et des **questions** (2 par domaine : 2/2 Acquis, 1/2 Fragile, 0/2 Non acquis). Les domaines changent
+selon la section : le rapport, le radar et le plan s'adaptent automatiquement.
+
+### Ajouter un test (ex. 4ème secondaire, Math)
+
+1. Créer `lib/catalog/tests/std-4sec-math.ts` sur le modèle de `std-3sec-math.ts` (id `std-4sec-math`).
+2. L'ajouter au tableau `ALL` de `registry.ts`.
+3. Ajouter son id à `AVAILABLE_TEST_IDS` dans `countries.ts` : la mention « bientôt » disparaît.
+4. Si besoin d'une nouvelle erreur type, l'ajouter à `errors.ts`.
+
+Au démarrage du serveur, le registre signale dans les journaux tout test déclaré mais absent, toute
+question dans un domaine inconnu et toute question sans exactement une bonne réponse.
+
 ## Séance avec un prof (tableau partagé, gratuit)
 
 Depuis l'accueil, « Séance avec un prof » crée une **salle** : un lien prof et un lien élève

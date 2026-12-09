@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import MathText from "./MathText";
 import ReportView from "./ReportView";
-import { BAND_INFO, bandForAge } from "@/lib/meta";
 import type { LiveProgress, Report } from "@/lib/types";
 import type { RoomApi } from "@/lib/useRoomChannel";
 
@@ -40,20 +39,14 @@ export default function TeacherPanel({ room }: { room: RoomApi }) {
     );
   }
 
-  const band = progress ? bandForAge(progress.age) : null;
-
   return (
     <div>
       {progress && (
         <div className="live-card">
-          <h2 style={{ marginTop: 0 }}>
-            {progress.name || "Élève"}{" "}
-            <span className="small">
-              · {progress.age} ans{band ? ` · ${BAND_INFO[band].label}` : ""}
-            </span>
-          </h2>
+          <h2 style={{ marginTop: 0 }}>{progress.name || "Élève"}</h2>
+          {progress.contexte && <div className="small">{progress.contexte}</div>}
 
-          <div className="progress" aria-label="Progression de l'élève">
+          <div className="progress" style={{ marginTop: 10 }} aria-label="Progression de l'élève">
             <div
               className="progress-bar"
               style={{ width: `${(progress.answered / progress.total) * 100}%` }}

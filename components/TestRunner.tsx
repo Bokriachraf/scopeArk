@@ -2,10 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import MathText from "./MathText";
-import { DOMAIN_LABELS } from "@/lib/meta";
-import type { LiveProgress, PublicQuestion, Report } from "@/lib/types";
+import type { Country, LiveProgress, PublicTest, Report } from "@/lib/types";
 
-export type Profile = { name: string; age: number };
+/** Profil mémorisé après le choix du pays, du niveau et de la section. */
+export type Profile = {
+  name: string;
+  testId: string;
+  country: Country;
+  age?: number;
+  contexte?: string;
+};
+
 type AnswerState = { optionId?: string | null; ms: number; changes: number };
 type Progress = {
   index: number;
@@ -35,7 +42,8 @@ interface Props {
 
 export default function TestRunner({ profile, storagePrefix, onProgress, onFinish }: Props) {
   const progressKey = `${storagePrefix}:progress`;
-  const [questions, setQuestions] = useState<PublicQuestion[]>([]);
+  const [test, setTest] = useState<PublicTest | null>(null);
+  const [questions, setQuestions] = useState<PublicTest["questions"]>([]);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -45,15 +53,15 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
 
-  // Chargement des questions de la tranche d'âge
+  // Chargement du test (questions sans corrigés)
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/questions?age=${profile.age}`)
+    fetch(`/api/questions?test=${encodeURIComponent(profile.testId)}`)
       .then((r) => {
         if (!r.ok) throw new Error();
         return r.json();
       })
-      .then((qs: PublicQuestion[]) => {
+      .then((t: PublicTest) => {
         if (cancelled) return;
         let saved: Progress | null = null;
         try {
@@ -61,22 +69,23 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
         } catch {
           saved = null;
         }
-        const ordered = qs.map((q) => {
+        const ordered = t.questions.map((q) => {
           const ids = saved?.order?.[q.id];
           const restored = ids
             ? (ids
                 .map((id) => q.options.find((o) => o.id === id))
-                .filter(Boolean) as PublicQuestion["options"])
+                .filter(Boolean) as typeof q.options)
             : [];
           return {
             ...q,
             options: restored.length === q.options.length ? restored : shuffle(q.options),
           };
         });
+        setTest(t);
         setQuestions(ordered);
         if (saved) {
           setAnswers(saved.answers ?? {});
-          setIndex(Math.min(Math.max(saved.index ?? 0, 0), qs.length - 1));
+          setIndex(Math.min(Math.max(saved.index ?? 0, 0), t.questions.length - 1));
         }
         enteredAt.current = Date.now();
       })
@@ -86,7 +95,7 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
     return () => {
       cancelled = true;
     };
-  }, [profile.age, progressKey]);
+  }, [profile.testId, progressKey]);
 
   // Sauvegarde de la progression (survit à un rafraîchissement de la page)
   useEffect(() => {
@@ -110,14 +119,14 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
     const answered = questions.filter((qq) => answers[qq.id]?.optionId !== undefined).length;
     onProgressRef.current({
       name: profile.name || undefined,
-      age: profile.age,
+      contexte: profile.contexte || test?.contexte,
       index,
       total: questions.length,
       statement: q.statement,
       chosen,
       answered,
     });
-  }, [questions, index, answers, profile.name, profile.age]);
+  }, [questions, index, answers, profile.name, profile.contexte, test]);
 
   /** Ajoute le temps écoulé à la question courante puis applique la modification. */
   function touch(qid: string, patch: (a: AnswerState) => AnswerState) {
@@ -160,6 +169,8 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
     };
 
     const payload = {
+      testId: profile.testId,
+      country: profile.country,
       age: profile.age,
       name: profile.name,
       answers: questions.map((qq) => ({
@@ -213,16 +224,20 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
   });
 
   if (loadError) return <p className="bad">{loadError}</p>;
-  if (questions.length === 0) return <p>Chargement…</p>;
+  if (!test || questions.length === 0) return <p>Chargement…</p>;
 
   const q = questions[index];
   const a = answers[q.id];
   const answered = a?.optionId !== undefined;
   const isLast = index === questions.length - 1;
   const answeredCount = questions.filter((qq) => answers[qq.id]?.optionId !== undefined).length;
+  const domainLabel = test.domains.find((d) => d.id === q.domain)?.label;
 
   return (
     <div>
+      <div className="small" style={{ marginBottom: 8 }}>
+        {test.contexte}
+      </div>
       <div className="progress" aria-label="Progression">
         <div
           className="progress-bar"
@@ -233,7 +248,7 @@ export default function TestRunner({ profile, storagePrefix, onProgress, onFinis
         <span className="small">
           Question {index + 1} sur {questions.length}
         </span>
-        <span className="chip chip-domain">{DOMAIN_LABELS[q.domain]}</span>
+        {domainLabel && <span className="chip chip-domain">{domainLabel}</span>}
       </div>
 
       <h2 className="question">

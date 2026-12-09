@@ -1,33 +1,16 @@
-// ---------- Banque de questions ----------
+import type { ErrorTag } from "./catalog/errors";
+export type { ErrorTag };
 
+// ---------- Catalogue de tests ----------
+
+/** Tranche d'âge des tests « Canada » et « France ». */
 export type Band = "12-13" | "14-15" | "16-17";
 
-export type Domain =
-  | "calcul_numerique"
-  | "calcul_litteral"
-  | "equations"
-  | "fonctions"
-  | "problemes";
+/** « standard » = programme tunisien. */
+export type Country = "standard" | "canada" | "france";
 
-/** Types d'erreurs repérés (reprend la grille d'observation + quelques ajouts). */
-export type ErrorTag =
-  | "erreur_signe"
-  | "termes_semblables"
-  | "distributivite_incomplete"
-  | "operation_un_membre"
-  | "isoler_inconnue"
-  | "confusion_image_antecedent"
-  | "substitution_calcul"
-  | "modelisation"
-  | "priorite_operations"
-  | "fractions"
-  | "puissances"
-  | "pourcentages"
-  | "factorisation"
-  | "inequation"
-  | "verification"
-  | "lecture_graphique"
-  | "erreur_calcul";
+/** Identifiant d'un domaine ; propre à chaque test (ex. "limites", "calcul_litteral"). */
+export type DomainId = string;
 
 export interface Option {
   id: string;
@@ -39,7 +22,7 @@ export interface Option {
 
 export interface Question {
   id: string;
-  domain: Domain;
+  domain: DomainId;
   /** Compétence observée (reprend le vocabulaire de la grille). */
   competency: string;
   statement: string;
@@ -49,9 +32,37 @@ export interface Question {
 /** Version envoyée au navigateur : sans bonne réponse ni étiquette d'erreur. */
 export interface PublicQuestion {
   id: string;
-  domain: Domain;
+  domain: DomainId;
   statement: string;
   options: { id: string; label: string }[];
+}
+
+export interface DomainDef {
+  id: DomainId;
+  label: string;
+  /** Libellé court pour le radar. */
+  short: string;
+  /** Piste de remédiation quand aucune erreur type ne domine dans le domaine. */
+  remediation: { notion: string; goal: string };
+}
+
+export interface TestDefinition {
+  id: string;
+  /** Pays pour lesquels ce test est proposé. */
+  countries: Country[];
+  /** Titre complet affiché dans le rapport, ex. « 3ème année secondaire · Mathématiques · 1er trimestre ». */
+  contexte: string;
+  band?: Band;
+  domains: DomainDef[];
+  questions: Question[];
+}
+
+/** Réponse de GET /api/questions : le test sans ses corrigés. */
+export interface PublicTest {
+  id: string;
+  contexte: string;
+  domains: { id: DomainId; label: string; short: string }[];
+  questions: PublicQuestion[];
 }
 
 // ---------- Réponses & rapport ----------
@@ -67,7 +78,9 @@ export interface AnswerInput {
 }
 
 export interface EvaluateRequest {
-  age: number;
+  testId: string;
+  country?: Country;
+  age?: number;
   name?: string;
   answers: AnswerInput[];
 }
@@ -75,7 +88,7 @@ export interface EvaluateRequest {
 /** Suivi en direct du test, envoyé de l'élève vers le prof dans une salle. */
 export interface LiveProgress {
   name?: string;
-  age: number;
+  contexte?: string;
   index: number;
   total: number;
   statement: string;
@@ -90,7 +103,7 @@ export type Priority = "Haute" | "Moyenne" | "Basse";
 
 export interface QuestionResult {
   id: string;
-  domain: Domain;
+  domain: DomainId;
   competency: string;
   statement: string;
   chosenLabel: string | null;
@@ -104,8 +117,10 @@ export interface QuestionResult {
 }
 
 export interface DomainSummary {
-  domain: Domain;
+  domain: DomainId;
   label: string;
+  /** Absent des anciens rapports partagés : retomber sur `label`. */
+  short?: string;
   correct: number;
   total: number;
   percent: number;
@@ -140,8 +155,13 @@ export interface Report {
   version: 1;
   generatedAt: string;
   name?: string;
-  age: number;
-  band: Band;
+  /** Les champs testId / country / contexte sont absents des anciens rapports partagés. */
+  testId?: string;
+  country?: Country;
+  contexte?: string;
+  age?: number;
+  band?: Band;
+  /** Niveau de maîtrise global (ex. « Maîtrise partielle »). */
   levelLabel: string;
   durationSec: number;
   score: { correct: number; total: number; percent: number };

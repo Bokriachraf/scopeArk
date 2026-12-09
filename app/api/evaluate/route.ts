@@ -1,8 +1,11 @@
 import { buildReport } from "@/lib/analysis";
 import { createHandoff } from "@/lib/handoff";
-import type { AnswerInput } from "@/lib/types";
+import { bandForAge } from "@/lib/meta";
+import type { AnswerInput, Country } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const COUNTRIES: Country[] = ["standard", "canada", "france"];
 
 /**
  * POST /api/evaluate : corrige et analyse les réponses.
@@ -16,8 +19,22 @@ export async function POST(req: Request) {
     return Response.json({ error: "Requête invalide." }, { status: 400 });
   }
 
-  const b = body as { age?: unknown; name?: unknown; answers?: unknown };
-  if (typeof b.age !== "number" || !Array.isArray(b.answers) || b.answers.length > 50) {
+  const b = body as {
+    testId?: unknown;
+    country?: unknown;
+    age?: unknown;
+    name?: unknown;
+    answers?: unknown;
+  };
+
+  // Compatibilité : ancien format { age } => test par tranche d'âge
+  let testId = typeof b.testId === "string" ? b.testId : "";
+  if (!testId && typeof b.age === "number") {
+    const band = bandForAge(b.age);
+    if (band) testId = `age-${band}`;
+  }
+
+  if (!testId || !Array.isArray(b.answers) || b.answers.length > 60) {
     return Response.json({ error: "Données invalides." }, { status: 400 });
   }
 
@@ -30,7 +47,9 @@ export async function POST(req: Request) {
 
   try {
     const report = buildReport({
-      age: b.age,
+      testId,
+      country: COUNTRIES.includes(b.country as Country) ? (b.country as Country) : undefined,
+      age: typeof b.age === "number" ? b.age : undefined,
       name: typeof b.name === "string" ? b.name.slice(0, 60) : undefined,
       answers,
     });
@@ -38,6 +57,6 @@ export async function POST(req: Request) {
     if (handoff) report.handoff = handoff;
     return Response.json(report, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return Response.json({ error: "Âge non pris en charge." }, { status: 400 });
+    return Response.json({ error: "Test inconnu." }, { status: 400 });
   }
 }

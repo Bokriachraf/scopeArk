@@ -1,4 +1,5 @@
 import type {
+  Country,
   DomainSummary,
   ErrorSummary,
   ErrorTag,
@@ -9,16 +10,8 @@ import type {
   Report,
   StrategyIndicator,
 } from "./types";
-import {
-  BAND_INFO,
-  DOMAIN_LABELS,
-  DOMAIN_ORDER,
-  DOMAIN_REMEDIATION,
-  ERROR_LABELS,
-  ERROR_REMEDIATION,
-  bandForAge,
-} from "./meta";
-import { getQuestions } from "./questions";
+import { ERRORS } from "./catalog/errors";
+import { getTest } from "./catalog/registry";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Number.isFinite(n) ? n : 0));
@@ -37,13 +30,14 @@ function levelLabel(percent: number): string {
 
 /**
  * Transforme les réponses brutes en rapport complet.
- * Reprend les 7 sections de la grille d'observation papier.
+ * Reprend les 7 sections de la grille d'observation papier. Les domaines, compétences
+ * et pistes de remédiation viennent de la définition du test (catalogue).
  */
 export function buildReport(req: EvaluateRequest): Report {
-  const band = bandForAge(req.age);
-  if (!band) throw new Error("Âge non pris en charge");
+  const test = getTest(req.testId);
+  if (!test) throw new Error("Test inconnu");
 
-  const questions = getQuestions(band);
+  const questions = test.questions;
   const byId = new Map(req.answers.map((a) => [a.questionId, a]));
 
   // ---------- 1. Observations par exercice ----------
@@ -77,14 +71,15 @@ export function buildReport(req: EvaluateRequest): Report {
   const percent = Math.round((100 * correctCount) / total);
 
   // ---------- 4. Synthèse par domaine ----------
-  const domains: DomainSummary[] = DOMAIN_ORDER.map((domain) => {
-    const rs = results.filter((r) => r.domain === domain);
+  const domains: DomainSummary[] = test.domains.map((def) => {
+    const rs = results.filter((r) => r.domain === def.id);
     const correct = rs.filter((r) => r.correct).length;
     const t = rs.length;
     const rating: Rating = correct === t ? "Acquis" : correct === 0 ? "Non acquis" : "Fragile";
     return {
-      domain,
-      label: DOMAIN_LABELS[domain],
+      domain: def.id,
+      label: def.label,
+      short: def.short,
       correct,
       total: t,
       percent: t ? Math.round((100 * correct) / t) : 0,
@@ -102,7 +97,7 @@ export function buildReport(req: EvaluateRequest): Report {
     if (!r.errorTag) return;
     const e: ErrorSummary = tagMap.get(r.errorTag) ?? {
       tag: r.errorTag,
-      label: ERROR_LABELS[r.errorTag],
+      label: ERRORS[r.errorTag].label,
       count: 0,
       status: "isolée",
       examples: [],
@@ -159,24 +154,23 @@ export function buildReport(req: EvaluateRequest): Report {
       .filter((r) => r.domain === d.domain && r.errorTag)
       .forEach((r) => counts.set(r.errorTag!, (counts.get(r.errorTag!) ?? 0) + 1));
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const rem = top ? ERROR_REMEDIATION[top] : DOMAIN_REMEDIATION[d.domain];
+    const def = test.domains.find((x) => x.id === d.domain)!;
+    const rem = top ? ERRORS[top] : def.remediation;
     push(rem.notion, rem.goal);
   }
   for (const e of errors.filter((x) => x.status === "observée")) {
-    push(ERROR_REMEDIATION[e.tag].notion, ERROR_REMEDIATION[e.tag].goal);
+    push(ERRORS[e.tag].notion, ERRORS[e.tag].goal);
   }
   if (plan.length === 0) {
     push(
-      "Consolidation et enrichissement : problèmes à plusieurs étapes du niveau supérieur",
+      "Consolidation et enrichissement : exercices à plusieurs étapes du niveau supérieur",
       "Réussir des problèmes complexes en justifiant chaque démarche"
     );
   }
 
   // ---------- 7. Retour au parent (brouillon) ----------
   const who = req.name?.trim() || "L'élève";
-  const strongLabels = domains
-    .filter((d) => d.rating === "Acquis")
-    .map((d) => DOMAIN_LABELS[d.domain].toLowerCase());
+  const strongLabels = domains.filter((d) => d.rating === "Acquis").map((d) => d.label.toLowerCase());
   const persevered = strategies[0].value === "Oui";
 
   const forces = strongLabels.length
@@ -192,7 +186,7 @@ export function buildReport(req: EvaluateRequest): Report {
         .slice(0, 2)
         .map((p, i) => `${i + 1}) ${p.notion}`)
         .join(" ; ")}.`
-    : "Aucune lacune majeure repérée : l'objectif est de consolider et d'aller vers des problèmes plus complexes.";
+    : "Aucune lacune majeure repérée : l'objectif est de consolider et d'aller vers des exercices plus complexes.";
 
   const prochaineEtape =
     weak.length >= 3
@@ -201,13 +195,20 @@ export function buildReport(req: EvaluateRequest): Report {
       ? "Proposition : une séance de 45 à 60 minutes par semaine pendant 3 à 4 semaines ciblées sur les priorités, puis un court retest."
       : "Proposition : une séance d'enrichissement toutes les deux semaines et un retest dans un mois.";
 
+  // Le pays demandé doit être cohérent avec le test ; sinon, premier pays du test.
+  const country: Country =
+    req.country && test.countries.includes(req.country) ? req.country : test.countries[0];
+
   return {
     version: 1,
     generatedAt: new Date().toISOString(),
     name: req.name?.trim() || undefined,
+    testId: test.id,
+    country,
+    contexte: test.contexte,
     age: req.age,
-    band,
-    levelLabel: `${levelLabel(percent)} (${BAND_INFO[band].label})`,
+    band: test.band,
+    levelLabel: levelLabel(percent),
     durationSec: Math.round(results.reduce((s, r) => s + r.ms, 0) / 1000),
     score: { correct: correctCount, total, percent },
     results,

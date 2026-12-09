@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import MathText from "./MathText";
 import RadarChart from "./RadarChart";
-import { BAND_INFO, DOMAIN_SHORT } from "@/lib/meta";
+import { BAND_INFO } from "@/lib/meta";
 import { encodeReport } from "@/lib/share";
 import type { Rating, Report } from "@/lib/types";
 
@@ -89,13 +89,16 @@ export default function ReportView({
     URL.revokeObjectURL(a.href);
   }
 
-  const info = BAND_INFO[report.band];
+  // Contexte du test (pays, niveau, section, trimestre). Anciens rapports : tranche d'âge.
+  const contexte =
+    report.contexte ??
+    (report.band ? `${BAND_INFO[report.band].ages} · ${BAND_INFO[report.band].label}` : "");
 
   return (
     <main className={embedded ? "page embedded" : "page"}>
       <h1>Rapport de diagnostic</h1>
       <div className="subtitle">
-        Mathématiques · Programme québécois · {info.label}
+        Mathématiques · {contexte}
       </div>
 
       <section className="meta">
@@ -108,8 +111,8 @@ export default function ReportView({
           {new Date(report.generatedAt).toLocaleDateString("fr-CA")}
         </div>
         <div>
-          <strong>Âge / niveau</strong>
-          {report.age} ans · {info.label}
+          <strong>Niveau</strong>
+          {contexte}
         </div>
         <div>
           <strong>Durée</strong>
@@ -127,7 +130,7 @@ export default function ReportView({
           <div className="score-label">{report.levelLabel}</div>
         </div>
         <RadarChart
-          data={report.domains.map((d) => ({ label: DOMAIN_SHORT[d.domain], value: d.percent }))}
+          data={report.domains.map((d) => ({ label: d.short ?? d.label, value: d.percent }))}
         />
       </section>
 
@@ -366,8 +369,16 @@ export default function ReportView({
           </p>
           <ul>
             <li>Un plan de travail personnalisé selon les résultats ci-dessus</li>
-            <li>Tarif : 10 CAD de l'heure au Canada, 10 € de l'heure en France</li>
-            <li>Forfaits : 4 h pour 40 ou 8 h par mois pour 80</li>
+            {report.country === "standard" ? (
+              <li>Tarifs et forfaits détaillés sur Codalog</li>
+            ) : (
+              <>
+                <li>
+                  Tarif : {report.country === "france" ? "10 € de l'heure" : "10 CAD de l'heure"}
+                </li>
+                <li>Forfaits : 4 h pour 40 ou 8 h par mois pour 80</li>
+              </>
+            )}
           </ul>
           <div className="actions">
             <a
