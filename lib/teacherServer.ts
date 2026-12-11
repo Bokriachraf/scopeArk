@@ -19,7 +19,7 @@ export async function verifyTeacher(req: Request): Promise<TeacherCheck> {
     const res = await fetch(`${base}/api/auth/me`, {
       headers: { Authorization: auth },
       cache: "no-store",
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(25000), // laisse le temps à Render de sortir de veille
     });
     if (res.status === 401 || res.status === 403 || res.status === 404) {
       return { status: "invalid" };

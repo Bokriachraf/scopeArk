@@ -2,6 +2,7 @@ import { verifyTeacher } from "@/lib/teacherServer";
 import { isValidRoomCode, makeProof } from "@/lib/roomProof";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30; // l'appel à auth-service peut réveiller Render
 
 /**
  * POST /api/room/proof { code } : preuve de présence du prof pour cette salle.
