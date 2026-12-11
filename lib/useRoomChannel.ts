@@ -11,8 +11,10 @@ export type Handler = (payload: any) => void;
 
 export interface RoomApi {
   status: RoomStatus;
-  /** Nombre de connexions par rôle (présence). */
+  /** Nombre de connexions par rôle (présence). Indicatif : le rôle déclaré n'est pas vérifié. */
   peers: { prof: number; eleve: number };
+  /** Preuves de présence publiées par les « profs » de la salle, à faire vérifier par le serveur. */
+  profProofs: string[];
   send: (event: string, payload?: unknown) => void;
   subscribe: (event: string, handler: Handler) => () => void;
 }
@@ -35,11 +37,14 @@ const EVENTS = [
   "report",
 ];
 
-export function useRoomChannel(code: string, role: Role): RoomApi {
+export function useRoomChannel(code: string, role: Role, proof: string | null = null): RoomApi {
   const [status, setStatus] = useState<RoomStatus>("connecting");
   const [peers, setPeers] = useState({ prof: 0, eleve: 0 });
+  const [profProofs, setProfProofs] = useState<string[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const handlers = useRef(new Map<string, Set<Handler>>());
+  const proofRef = useRef<string | null>(proof);
+  proofRef.current = proof;
 
   useEffect(() => {
     if (!realtimeConfigured()) {
@@ -62,20 +67,29 @@ export function useRoomChannel(code: string, role: Role): RoomApi {
     });
 
     channel.on("presence", { event: "sync" }, () => {
-      const state = channel.presenceState() as Record<string, { role?: string }[]>;
+      const state = channel.presenceState() as Record<string, { role?: string; proof?: string }[]>;
       let prof = 0;
       let eleve = 0;
+      const proofs: string[] = [];
       Object.values(state).forEach((metas) =>
-        metas.forEach((m) => (m.role === "prof" ? prof++ : eleve++))
+        metas.forEach((m) => {
+          if (m.role === "prof") {
+            prof++;
+            if (typeof m.proof === "string") proofs.push(m.proof);
+          } else {
+            eleve++;
+          }
+        })
       );
       setPeers({ prof, eleve });
+      setProfProofs(proofs);
     });
 
     channel.subscribe((s) => {
       if (s === "SUBSCRIBED") {
         channelRef.current = channel;
         setStatus("connected");
-        void channel.track({ role });
+        void channel.track({ role, proof: proofRef.current });
       } else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") {
         setStatus("error");
       }
@@ -86,6 +100,11 @@ export function useRoomChannel(code: string, role: Role): RoomApi {
       void sb.removeChannel(channel);
     };
   }, [code, role]);
+
+  // La preuve est renouvelée régulièrement par le prof : on met la présence à jour
+  useEffect(() => {
+    if (status === "connected") void channelRef.current?.track({ role, proof });
+  }, [proof, role, status]);
 
   const send = useCallback((event: string, payload: unknown = {}) => {
     void channelRef.current?.send({ type: "broadcast", event, payload });
@@ -100,5 +119,5 @@ export function useRoomChannel(code: string, role: Role): RoomApi {
     };
   }, []);
 
-  return { status, peers, send, subscribe };
+  return { status, peers, profProofs, send, subscribe };
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Whiteboard from "./Whiteboard";
 import TeacherPanel from "./TeacherPanel";
@@ -9,6 +8,7 @@ import StudentPanel from "./StudentPanel";
 import { realtimeConfigured } from "@/lib/realtime";
 import { useRoomChannel } from "@/lib/useRoomChannel";
 import type { Role } from "@/lib/useRoomChannel";
+import { loadSession } from "@/lib/teacher";
 
 type View = "both" | "board" | "side";
 
@@ -17,6 +17,9 @@ const STATUS_LABEL = {
   connected: "Connecté",
   error: "Hors ligne",
 } as const;
+
+/** Le prof renouvelle sa preuve de présence avant son expiration (3 minutes). */
+const PROOF_REFRESH_MS = 60 * 1000;
 
 export default function RoomClient({ code }: { code: string }) {
   const valid = /^[a-z0-9]{6,32}$/i.test(code);
@@ -45,13 +48,127 @@ export default function RoomClient({ code }: { code: string }) {
       </main>
     );
   }
-  return <Room code={code} />;
+  return <RoomEntry code={code} />;
 }
 
-function Room({ code }: { code: string }) {
-  const role: Role = useSearchParams().get("r") === "prof" ? "prof" : "eleve";
-  const room = useRoomChannel(code, role);
+type Entry =
+  | { phase: "checking" }
+  | { phase: "ready"; role: Role; token: string | null; proof: string | null };
+
+/**
+ * Détermine le rôle AVANT d'entrer dans la salle : prof seulement si la session
+ * contient un compte professeur validé (vérifié par le serveur), élève sinon.
+ */
+function RoomEntry({ code }: { code: string }) {
+  const [entry, setEntry] = useState<Entry>({ phase: "checking" });
+
+  useEffect(() => {
+    let cancelled = false;
+    const eleve: Entry = { phase: "ready", role: "eleve", token: null, proof: null };
+
+    async function resolve() {
+      const session = loadSession();
+      if (!session) {
+        if (!cancelled) setEntry(eleve);
+        return;
+      }
+      try {
+        const res = await fetch("/api/room/proof", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ code }),
+        });
+        if (!res.ok) throw new Error();
+        const { proof } = (await res.json()) as { proof: string };
+        if (!cancelled) setEntry({ phase: "ready", role: "prof", token: session.token, proof });
+      } catch {
+        if (!cancelled) setEntry(eleve);
+      }
+    }
+    resolve();
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
+
+  if (entry.phase === "checking") {
+    return (
+      <main className="page narrow">
+        <p>Entrée dans la salle…</p>
+        <p className="small">
+          Si le service de connexion était en veille, cela peut prendre une trentaine de secondes.
+        </p>
+      </main>
+    );
+  }
+  return <Room code={code} role={entry.role} token={entry.token} initialProof={entry.proof} />;
+}
+
+function Room({
+  code,
+  role,
+  token,
+  initialProof,
+}: {
+  code: string;
+  role: Role;
+  token: string | null;
+  initialProof: string | null;
+}) {
+  const [proof, setProof] = useState<string | null>(initialProof);
+  const room = useRoomChannel(code, role, proof);
   const [view, setView] = useState<View>("both");
+  const [profVerified, setProfVerified] = useState(role === "prof");
+
+  // Prof : renouvelle sa preuve de présence chaque minute
+  useEffect(() => {
+    if (role !== "prof" || !token) return;
+    const id = setInterval(async () => {
+      try {
+        const res = await fetch("/api/room/proof", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ code }),
+        });
+        if (res.ok) setProof(((await res.json()) as { proof: string }).proof);
+      } catch {
+        /* on réessaiera à la prochaine minute */
+      }
+    }, PROOF_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [role, token, code]);
+
+  // Élève : fait vérifier par le serveur la preuve publiée par le prof
+  const proofsKey = room.profProofs.join("|");
+  useEffect(() => {
+    if (role === "prof") return;
+    let cancelled = false;
+    (async () => {
+      for (const p of room.profProofs) {
+        try {
+          const res = await fetch("/api/room/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, proof: p }),
+          });
+          const d = (await res.json()) as { valid?: boolean };
+          if (d.valid) {
+            if (!cancelled) setProfVerified(true);
+            return;
+          }
+        } catch {
+          /* essai suivant */
+        }
+      }
+      if (!cancelled) setProfVerified(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role, code, proofsKey]);
+
+  const profOnline = role === "prof" || profVerified;
 
   return (
     <div className="room">
@@ -63,8 +180,8 @@ function Room({ code }: { code: string }) {
           {STATUS_LABEL[room.status]}
         </span>
         <span className="small">
-          Prof : {room.peers.prof > 0 ? "en ligne" : "absent"} · Élève :{" "}
-          {room.peers.eleve > 0 ? "en ligne" : "absent"}
+          Prof : {profOnline ? "en ligne" : "absent"} · Élève :{" "}
+          {role === "eleve" || room.peers.eleve > 0 ? "en ligne" : "absent"}
         </span>
         <span className="spacer" />
         <button className={`tool ${view === "board" ? "selected" : ""}`} onClick={() => setView("board")}>
@@ -93,7 +210,7 @@ function Room({ code }: { code: string }) {
           {role === "prof" ? (
             <TeacherPanel room={room} />
           ) : (
-            <StudentPanel code={code} room={room} />
+            <StudentPanel code={code} room={room} profVerified={profVerified} />
           )}
         </section>
       </div>

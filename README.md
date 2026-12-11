@@ -76,6 +76,24 @@ lib/
   types.ts
 ```
 
+## Accès : uniquement avec un professeur
+
+Le diagnostic ne se passe plus seul. L'accueil (`/`) redirige vers `/salle`, l'**espace professeur** :
+
+1. Le professeur se connecte (email + mot de passe) ou **demande un compte**. Les comptes sont ceux
+   de l'`auth-service` (SSO de Codalog) ; une demande crée un compte « en attente ».
+2. Un **administrateur Codalog** valide la demande dans *Admin > Professeurs (ScopeArk)* : le compte
+   reçoit le rôle `formateur`.
+3. Le professeur validé crée une salle et envoie le lien élève (`/salle/CODE`).
+4. Le professeur entre dans la salle (il est reconnu par son compte, plus par un paramètre d'adresse).
+   Tant qu'il n'est pas présent, l'élève voit « En attente de ton prof » et ne peut pas démarrer le test.
+
+**Comment la présence du prof est prouvée** : le serveur de ScopeArk vérifie le compte auprès d'`auth-service`
+(`GET /api/auth/me`), puis remet au prof une preuve signée (HMAC, valable 3 minutes, renouvelée chaque
+minute) publiée dans la présence de la salle. Les élèves la font vérifier par le serveur
+(`POST /api/room/verify`). Variables : `NEXT_PUBLIC_AUTH_URL` et `SCOPEARK_ROOM_SECRET`
+(voir `.env.example`).
+
 ## Catalogue de tests (pays, niveaux, sections)
 
 L'élève choisit d'abord son **pays**, puis :

@@ -79,6 +79,15 @@ body {
 .nav-link:hover {
   background: rgba(21, 122, 104, 0.1);
 }
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 7px 12px;
+  font-size: 13px;
+}
 
 /* ---------- Conteneurs ---------- */
 .page {
@@ -176,6 +185,7 @@ div.field {
   margin: 16px 0;
 }
 input[type="text"],
+input[type="password"],
 textarea {
   width: 100%;
   margin-top: 6px;
@@ -188,6 +198,7 @@ textarea {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 input[type="text"]:focus,
+input[type="password"]:focus,
 textarea:focus {
   outline: none;
   border-color: var(--green);
@@ -356,6 +367,29 @@ button:disabled {
   border-color: var(--green);
   background: var(--green-soft);
   color: var(--green-dark);
+}
+
+/* ---------- Onglets (connexion / demande de compte) ---------- */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 18px;
+  border-bottom: 2px solid var(--line);
+}
+.tab {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 10px 10px 0 0;
+  padding: 10px 16px;
+  margin-bottom: -2px;
+  border-bottom: 2px solid transparent;
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tab.selected {
+  color: var(--green-dark);
+  border-bottom-color: var(--green);
 }
 
 /* ---------- Sélecteur de test (pays, niveau, section) ---------- */

@@ -49,10 +49,10 @@ export default function RapportPage() {
     return (
       <main className="page narrow">
         <h1>Aucun rapport</h1>
-        <p>Passe d'abord le test, ou ouvre un lien de rapport partagé.</p>
+        <p>Un rapport s'affiche ici depuis un lien partagé par le professeur.</p>
         <div className="actions">
           <Link href="/" className="btn-link primary">
-            Commencer le test
+            Espace professeur
           </Link>
         </div>
       </main>

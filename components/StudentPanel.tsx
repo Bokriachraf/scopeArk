@@ -9,7 +9,16 @@ import ReportView from "./ReportView";
 import type { LiveProgress, Report } from "@/lib/types";
 import type { RoomApi } from "@/lib/useRoomChannel";
 
-export default function StudentPanel({ code, room }: { code: string; room: RoomApi }) {
+export default function StudentPanel({
+  code,
+  room,
+  profVerified,
+}: {
+  code: string;
+  room: RoomApi;
+  /** Un professeur dont la preuve de présence a été vérifiée par le serveur est dans la salle. */
+  profVerified: boolean;
+}) {
   const prefix = `scopeark:room:${code}`;
   const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -86,6 +95,19 @@ export default function StudentPanel({ code, room }: { code: string; room: RoomA
 
   if (!ready) return <p>Chargement…</p>;
 
+  // Pas de test sans le professeur : on attend sa présence (vérifiée par le serveur)
+  if (!profile && !profVerified) {
+    return (
+      <div>
+        <h2 style={{ marginTop: 0 }}>Bienvenue !</h2>
+        <div className="note">
+          <strong>En attente de ton prof…</strong> Le test commence dès qu'il est présent dans la
+          salle. En attendant, tu peux déjà écrire sur le tableau.
+        </div>
+      </div>
+    );
+  }
+
   if (!profile) {
     return (
       <div>
@@ -108,11 +130,18 @@ export default function StudentPanel({ code, room }: { code: string; room: RoomA
   }
 
   return (
-    <TestRunner
-      profile={profile}
-      storagePrefix={prefix}
-      onProgress={handleProgress}
-      onFinish={handleFinish}
-    />
+    <>
+      {!profVerified && (
+        <div className="note">
+          Ton prof n'est pas connecté pour le moment. Tu peux continuer le test.
+        </div>
+      )}
+      <TestRunner
+        profile={profile}
+        storagePrefix={prefix}
+        onProgress={handleProgress}
+        onFinish={handleFinish}
+      />
+    </>
   );
 }
