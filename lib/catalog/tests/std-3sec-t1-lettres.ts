@@ -3,7 +3,7 @@ import { mcq } from "./builder";
 
 /** 3ème année secondaire · Lettres · 1er trimestre */
 export const std3Lettres: TestDefinition = {
-  id: "std-3sec-lettres",
+  id: "std-3sec-t1-lettres",
   countries: ["standard"],
   contexte: "3ème année secondaire · Lettres · 1er trimestre",
   domains: [

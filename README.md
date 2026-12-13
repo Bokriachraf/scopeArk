@@ -101,9 +101,16 @@ L'élève choisit d'abord son **pays**, puis :
 | Pays | Choix suivant | Test |
 |---|---|---|
 | Canada, France | l'âge (12 à 17 ans) | `age-12-13`, `age-14-15`, `age-16-17` |
-| Standard (programme tunisien) | l'année (7ème, 8ème, 9ème de base ; 1ère à 4ème secondaire), puis la **section** pour les 3ème et 4ème | `std-3sec-math`, `std-3sec-exp`, `std-3sec-tech`, `std-3sec-info`, `std-3sec-eco`, `std-3sec-lettres` |
+| Standard (programme tunisien) | l'année (7ème, 8ème, 9ème de base ; 1ère à 4ème secondaire), puis la **section** pour les 3ème et 4ème | `std-3sec-t1-math`, `std-3sec-t1-exp`, … (convention `std-<niveau>-t<trimestre>-<section>`) |
 
-Disponibles aujourd'hui : les trois tests par âge et les **6 sections de la 3ème année secondaire (1er trimestre)**.
+Pour le programme Standard, l'élève choisit **l'année, puis le trimestre (1, 2 ou 3), puis la section**
+(3ème et 4ème années). Disponibles aujourd'hui : les trois tests par âge, et pour la **3ème année secondaire** :
+
+| Trimestre | Sections disponibles |
+|---|---|
+| 1er | Mathématiques, Sciences expérimentales, Sciences techniques, Sciences de l'informatique, Économie et gestion, Lettres |
+| 2ème | Mathématiques (14 questions), Sciences expérimentales, Sciences techniques, Sciences de l'informatique, Économie et gestion (10 questions chacune). **Pas de Lettres** : absent du programme fourni |
+| 3ème | « bientôt » |
 Les autres niveaux sont listés avec la mention « bientôt ».
 
 ```

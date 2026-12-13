@@ -2,12 +2,17 @@ import type { PublicTest, TestDefinition } from "../types";
 import { toPublic } from "../questions";
 import { AVAILABLE_TEST_IDS } from "./countries";
 import { AGE_TESTS } from "./tests/age-bands";
-import { std3Math } from "./tests/std-3sec-math";
-import { std3Exp } from "./tests/std-3sec-exp";
-import { std3Tech } from "./tests/std-3sec-tech";
-import { std3Info } from "./tests/std-3sec-info";
-import { std3Eco } from "./tests/std-3sec-eco";
-import { std3Lettres } from "./tests/std-3sec-lettres";
+import { std3Math } from "./tests/std-3sec-t1-math";
+import { std3Exp } from "./tests/std-3sec-t1-exp";
+import { std3Tech } from "./tests/std-3sec-t1-tech";
+import { std3Info } from "./tests/std-3sec-t1-info";
+import { std3Eco } from "./tests/std-3sec-t1-eco";
+import { std3Lettres } from "./tests/std-3sec-t1-lettres";
+import { std3T2Math } from "./tests/std-3sec-t2-math";
+import { std3T2Exp } from "./tests/std-3sec-t2-exp";
+import { std3T2Tech } from "./tests/std-3sec-t2-tech";
+import { std3T2Info } from "./tests/std-3sec-t2-info";
+import { std3T2Eco } from "./tests/std-3sec-t2-eco";
 
 /**
  * Registre SERVEUR de tous les tests (avec leurs corrigés).
@@ -18,18 +23,38 @@ import { std3Lettres } from "./tests/std-3sec-lettres";
  */
 const ALL: TestDefinition[] = [
   ...AGE_TESTS,
+  // 3ème année secondaire, 1er trimestre
   std3Math,
   std3Exp,
   std3Tech,
   std3Info,
   std3Eco,
   std3Lettres,
+  // 3ème année secondaire, 2ème trimestre (pas de test Lettres : absent du programme fourni)
+  std3T2Math,
+  std3T2Exp,
+  std3T2Tech,
+  std3T2Info,
+  std3T2Eco,
 ];
 
 const BY_ID = new Map(ALL.map((t) => [t.id, t]));
 
+/**
+ * Anciens identifiants (avant l'introduction du choix du trimestre) : ils restent valides
+ * pour les sessions de navigateur déjà ouvertes.
+ */
+const LEGACY_IDS: Record<string, string> = {
+  "std-3sec-math": "std-3sec-t1-math",
+  "std-3sec-exp": "std-3sec-t1-exp",
+  "std-3sec-tech": "std-3sec-t1-tech",
+  "std-3sec-info": "std-3sec-t1-info",
+  "std-3sec-eco": "std-3sec-t1-eco",
+  "std-3sec-lettres": "std-3sec-t1-lettres",
+};
+
 export function getTest(id: string): TestDefinition | undefined {
-  return BY_ID.get(id);
+  return BY_ID.get(LEGACY_IDS[id] ?? id);
 }
 
 /** Le test sans corrigés, tel qu'envoyé au navigateur. */

@@ -8,10 +8,12 @@ import {
   GROUP_LABELS,
   SECTIONS,
   STANDARD_LEVELS,
+  TRIMESTERS,
   describeSelection,
   isTestAvailable,
   levelHasTests,
   resolveTestId,
+  trimesterHasTests,
 } from "@/lib/catalog/countries";
 import type { TestSelection } from "@/lib/catalog/countries";
 import type { Country } from "@/lib/types";
@@ -36,6 +38,7 @@ export default function TestSelector({
   const [country, setCountry] = useState<Country | null>(null);
   const [age, setAge] = useState<number | null>(null);
   const [level, setLevel] = useState<string | null>(null);
+  const [trimester, setTrimester] = useState<number | null>(null);
   const [section, setSection] = useState<string | null>(null);
 
   const info = COUNTRIES.find((c) => c.id === country);
@@ -44,6 +47,7 @@ export default function TestSelector({
         country,
         age: age ?? undefined,
         level: level ?? undefined,
+        trimester: trimester ?? undefined,
         section: section ?? undefined,
       }
     : null;
@@ -55,6 +59,7 @@ export default function TestSelector({
     setCountry(c);
     setAge(null);
     setLevel(null);
+    setTrimester(null);
     setSection(null);
   }
 
@@ -144,6 +149,7 @@ export default function TestSelector({
                     className={`choice ${level === l.id ? "selected" : ""}`}
                     onClick={() => {
                       setLevel(l.id);
+                      setTrimester(null);
                       setSection(null);
                     }}
                     aria-pressed={level === l.id}
@@ -158,13 +164,42 @@ export default function TestSelector({
         </div>
       )}
 
-      {/* Étape 3 (Standard, 3ème et 4ème années) : section */}
-      {info?.mode === "level" && levelObj?.hasSections && (
+      {/* Étape 3 (Standard) : trimestre */}
+      {info?.mode === "level" && levelObj && (
         <div className="field">
-          3. Ta section
+          3. Ton trimestre
+          <div className="choice-grid">
+            {TRIMESTERS.map((t) => (
+              <button
+                type="button"
+                key={t.id}
+                className={`choice ${trimester === t.id ? "selected" : ""}`}
+                onClick={() => {
+                  setTrimester(t.id);
+                  setSection(null);
+                }}
+                aria-pressed={trimester === t.id}
+              >
+                {t.label}
+                {!trimesterHasTests(levelObj.id, t.id) && <span className="soon">bientôt</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Étape 4 (Standard, 3ème et 4ème années) : section */}
+      {info?.mode === "level" && levelObj?.hasSections && trimester && (
+        <div className="field">
+          4. Ta section
           <div className="choice-grid">
             {SECTIONS.map((s) => {
-              const id = resolveTestId({ country: "standard", level: levelObj.id, section: s.id });
+              const id = resolveTestId({
+                country: "standard",
+                level: levelObj.id,
+                trimester,
+                section: s.id,
+              });
               return (
                 <button
                   type="button"

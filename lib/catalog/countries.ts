@@ -2,9 +2,9 @@ import type { Country } from "../types";
 import { BAND_INFO, bandForAge } from "../meta";
 
 /**
- * Catalogue public : pays, niveaux, sections et résolution vers un identifiant de test.
- * Ce fichier ne contient AUCUNE question ni réponse : il est utilisable côté navigateur.
- * Les tests eux-mêmes (avec corrigés) restent côté serveur, dans ./registry.ts.
+ * Catalogue public : pays, niveaux, trimestres, sections et résolution vers un identifiant
+ * de test. Ce fichier ne contient AUCUNE question ni réponse : il est utilisable côté
+ * navigateur. Les tests eux-mêmes (avec corrigés) restent côté serveur, dans ./registry.ts.
  */
 
 export interface CountryInfo {
@@ -12,7 +12,7 @@ export interface CountryInfo {
   label: string;
   flag: string;
   description: string;
-  /** « age » : le test dépend de l'âge ; « level » : l'élève choisit son niveau (et sa section). */
+  /** « age » : le test dépend de l'âge ; « level » : l'élève choisit son niveau, son trimestre (et sa section). */
   mode: "age" | "level";
 }
 
@@ -67,6 +67,17 @@ export const GROUP_LABELS = {
   secondaire: "Enseignement secondaire",
 } as const;
 
+export interface Trimester {
+  id: 1 | 2 | 3;
+  label: string;
+}
+
+export const TRIMESTERS: Trimester[] = [
+  { id: 1, label: "1er trimestre" },
+  { id: 2, label: "2ème trimestre" },
+  { id: 3, label: "3ème trimestre" },
+];
+
 export interface Section {
   id: string;
   label: string;
@@ -81,23 +92,31 @@ export const SECTIONS: Section[] = [
   { id: "lettres", label: "Lettres" },
 ];
 
-export const PERIODE = "1er trimestre";
-
 /**
  * Tests réellement disponibles. À tenir synchronisé avec le registre serveur
  * (une vérification au démarrage signale tout écart). Pour ouvrir un nouveau niveau :
  * écrire le test, l'ajouter au registre, puis ajouter son identifiant ici.
+ *
+ * Convention des identifiants Standard : std-<niveau>-t<trimestre>[-<section>]
  */
 export const AVAILABLE_TEST_IDS: ReadonlySet<string> = new Set([
+  // Canada et France : par tranche d'âge
   "age-12-13",
   "age-14-15",
   "age-16-17",
-  "std-3sec-math",
-  "std-3sec-exp",
-  "std-3sec-tech",
-  "std-3sec-info",
-  "std-3sec-eco",
-  "std-3sec-lettres",
+  // 3ème année secondaire, 1er trimestre : 6 sections
+  "std-3sec-t1-math",
+  "std-3sec-t1-exp",
+  "std-3sec-t1-tech",
+  "std-3sec-t1-info",
+  "std-3sec-t1-eco",
+  "std-3sec-t1-lettres",
+  // 3ème année secondaire, 2ème trimestre : 5 sections (Lettres absente du programme fourni)
+  "std-3sec-t2-math",
+  "std-3sec-t2-exp",
+  "std-3sec-t2-tech",
+  "std-3sec-t2-info",
+  "std-3sec-t2-eco",
 ]);
 
 // ---------- Sélection de l'élève ----------
@@ -106,6 +125,7 @@ export interface TestSelection {
   country: Country;
   age?: number;
   level?: string;
+  trimester?: number;
   section?: string;
 }
 
@@ -117,20 +137,28 @@ export function resolveTestId(sel: TestSelection): string | null {
   }
   const level = STANDARD_LEVELS.find((l) => l.id === sel.level);
   if (!level) return null;
+  if (!TRIMESTERS.some((t) => t.id === sel.trimester)) return null;
+  const base = `std-${level.id}-t${sel.trimester}`;
   if (level.hasSections) {
     if (!SECTIONS.some((s) => s.id === sel.section)) return null;
-    return `std-${level.id}-${sel.section}`;
+    return `${base}-${sel.section}`;
   }
-  return `std-${level.id}`;
+  return base;
 }
 
 export function isTestAvailable(testId: string | null): boolean {
   return !!testId && AVAILABLE_TEST_IDS.has(testId);
 }
 
-/** Vrai si au moins un test existe pour ce niveau (toutes sections confondues). */
+/** Vrai si au moins un test existe pour ce niveau (tous trimestres et sections confondus). */
 export function levelHasTests(levelId: string): boolean {
-  for (const id of AVAILABLE_TEST_IDS) if (id.startsWith(`std-${levelId}`)) return true;
+  for (const id of AVAILABLE_TEST_IDS) if (id.startsWith(`std-${levelId}-`)) return true;
+  return false;
+}
+
+/** Vrai si au moins un test existe pour ce niveau et ce trimestre (toutes sections confondues). */
+export function trimesterHasTests(levelId: string, trimester: number): boolean {
+  for (const id of AVAILABLE_TEST_IDS) if (id.startsWith(`std-${levelId}-t${trimester}`)) return true;
   return false;
 }
 
@@ -141,7 +169,8 @@ export function describeSelection(sel: TestSelection): string {
     return band ? `${BAND_INFO[band].ages} · ${BAND_INFO[band].label}` : "";
   }
   const level = STANDARD_LEVELS.find((l) => l.id === sel.level);
+  const trimester = TRIMESTERS.find((t) => t.id === sel.trimester);
   const section = SECTIONS.find((s) => s.id === sel.section);
   if (!level) return "";
-  return [level.label, section?.label, PERIODE].filter(Boolean).join(" · ");
+  return [level.label, section?.label, trimester?.label].filter(Boolean).join(" · ");
 }

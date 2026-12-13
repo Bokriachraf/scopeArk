@@ -217,6 +217,52 @@ export const ERRORS = {
     notion: "Matrices : addition, produit par un réel et produit matriciel (non commutatif)",
     goal: "Effectuer 6 opérations sur des matrices 2×2",
   },
+  // ----- 2ème trimestre : dérivées, étude de fonctions, complexes, dénombrement -----
+  derivee_regles: {
+    label: "Erreur sur les règles de dérivation (produit, quotient, composée)",
+    notion: "Règles de dérivation : produit, quotient et fonction composée (dérivée de l'intérieur)",
+    goal: "Dériver 8 fonctions (produits, quotients, puissances) en nommant la règle utilisée",
+  },
+  etude_fonction: {
+    label: "Erreur dans l'étude des variations ou des extremums",
+    notion: "Étude de fonctions : signe de la dérivée, tableau de variations, extremums",
+    goal: "Dresser le tableau de variations de 4 fonctions et en déduire les extremums",
+  },
+  branches_infinies: {
+    label: "Erreur sur les branches infinies",
+    notion: "Branches infinies : asymptote oblique, branche parabolique (limite de f(x)/x)",
+    goal: "Déterminer la nature de la branche infinie de 5 courbes",
+  },
+  fonctions_trigo: {
+    label: "Erreur sur les fonctions trigonométriques",
+    notion: "Fonctions trigonométriques : dérivées de sin et cos, période, dérivée de sin(ax)",
+    goal: "Dériver et déterminer la période de 6 fonctions trigonométriques",
+  },
+  limites_suites: {
+    label: "Erreur sur la limite d'une suite",
+    notion: "Limites de suites : suites géométriques, quotients de polynômes en n, convergence",
+    goal: "Déterminer la limite de 6 suites en justifiant la méthode",
+  },
+  complexes: {
+    label: "Erreur sur les nombres complexes",
+    notion: "Nombres complexes : forme algébrique, i² = −1, module et conjugué",
+    goal: "Calculer 6 produits et modules de nombres complexes sans erreur de signe",
+  },
+  denombrement: {
+    label: "Erreur de dénombrement (arrangement, permutation, combinaison)",
+    notion: "Dénombrement : choisir entre arrangement, permutation et combinaison (ordre, répétition)",
+    goal: "Résoudre 6 problèmes de dénombrement en justifiant le type de choix",
+  },
+  probabilites: {
+    label: "Erreur de probabilité",
+    notion: "Probabilités : équiprobabilité, événements incompatibles et indépendants",
+    goal: "Calculer 6 probabilités en précisant la loi et les événements",
+  },
+  fonction_economique: {
+    label: "Erreur sur les fonctions de coût et de profit",
+    notion: "Fonctions économiques : coût marginal (dérivée du coût) et profit maximal",
+    goal: "Calculer 4 coûts marginaux et déterminer le profit maximal de 3 situations",
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type ErrorTag = keyof typeof ERRORS;

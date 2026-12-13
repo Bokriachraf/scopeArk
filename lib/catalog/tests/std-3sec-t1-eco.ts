@@ -7,7 +7,7 @@ const M = (a: number, b: number, c: number, d: number) =>
 
 /** 3ème année secondaire · Économie et gestion · 1er trimestre */
 export const std3Eco: TestDefinition = {
-  id: "std-3sec-eco",
+  id: "std-3sec-t1-eco",
   countries: ["standard"],
   contexte: "3ème année secondaire · Économie et gestion · 1er trimestre",
   domains: [
