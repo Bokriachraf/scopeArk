@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import Turnstile from "./Turnstile";
 
 type Pays = "TN" | "CA" | "FR";
 type Canal = "whatsapp" | "appel";
@@ -27,15 +28,6 @@ const CANAUX: { id: Canal; label: string }[] = [
 
 const JOURS_MAX = 45;
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (el: HTMLElement, opts: Record<string, unknown>) => string;
-      reset: (id?: string) => void;
-    };
-  }
-}
 
 const iso = (d: Date) => {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -65,14 +57,12 @@ export default function DemandeForm() {
   const [consent, setConsent] = useState(false);
   const [piege, setPiege] = useState(""); // champ piège anti-robot
   const [tsToken, setTsToken] = useState("");
+  const [tsKey, setTsKey] = useState(0); // changer la clé recrée le widget Turnstile
 
   const [bornes, setBornes] = useState<{ min: string; max: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
-
-  const tsRef = useRef<HTMLDivElement>(null);
-  const tsId = useRef<string | null>(null);
 
   // Dates proposées : de demain à +45 jours (calculées côté navigateur, fuseau de l'élève)
   useEffect(() => {
@@ -86,29 +76,6 @@ export default function DemandeForm() {
   // Réveille le backend (hébergement gratuit en veille) pendant que l'élève remplit le formulaire
   useEffect(() => {
     fetch("/api/demande", { cache: "no-store" }).catch(() => {});
-  }, []);
-
-  // Anti-robot Turnstile (uniquement si une clé de site est configurée)
-  useEffect(() => {
-    if (!SITE_KEY) return;
-    const monter = () => {
-      if (!window.turnstile || !tsRef.current || tsId.current) return;
-      tsId.current = window.turnstile.render(tsRef.current, {
-        sitekey: SITE_KEY,
-        callback: (t: string) => setTsToken(t),
-        "expired-callback": () => setTsToken(""),
-        "error-callback": () => setTsToken(""),
-      });
-    };
-    if (window.turnstile) {
-      monter();
-      return;
-    }
-    const s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.async = true;
-    s.onload = monter;
-    document.head.appendChild(s);
   }, []);
 
   /** Pré-remplit l'indicatif du pays tant que le numéro est vide ou n'est qu'un indicatif. */
@@ -158,9 +125,10 @@ export default function DemandeForm() {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(d.message ?? "Une erreur est survenue. Réessayez.");
-        if (SITE_KEY && window.turnstile) {
-          window.turnstile.reset(tsId.current ?? undefined);
+        // Un jeton Turnstile ne sert qu'une fois : on recrée le widget pour en obtenir un nouveau
+        if (SITE_KEY) {
           setTsToken("");
+          setTsKey((k) => k + 1);
         }
         return;
       }
@@ -351,7 +319,11 @@ export default function DemandeForm() {
           </span>
         </label>
 
-        {SITE_KEY && <div ref={tsRef} style={{ margin: "12px 0" }} />}
+        {SITE_KEY && (
+          <div style={{ margin: "12px 0" }}>
+            <Turnstile key={tsKey} siteKey={SITE_KEY} onToken={setTsToken} />
+          </div>
+        )}
 
         {error && (
           <div className="form-error" role="alert">
