@@ -1,0 +1,129 @@
+/* ---------- Accueil : deux entrées (professeur / élève) ---------- */
+.entry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  animation: rise 0.4s ease-out both;
+}
+.entry-card {
+  display: flex;
+  flex-direction: column;
+}
+.entry-card .entry-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+.entry-card.card-side .entry-icon {
+  background: rgba(255, 255, 255, 0.14);
+}
+.entry-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.entry-card.card-side ul {
+  color: #cfe3de;
+}
+.entry-card .entry-action {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+/* ---------- Formulaire de demande de diagnostic ---------- */
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+select {
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 12px;
+  border: 1.5px solid #c3d0dc;
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+  color: #263442;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(21, 122, 104, 0.15);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0;
+  font-weight: 500;
+  color: #34495c;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+label.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--green);
+}
+.form-error {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 16px 0 0;
+  font-size: 14.5px;
+}
+.success {
+  text-align: center;
+}
+.success .tick {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 32px;
+}
+
+/* Champ piège anti-robot : hors écran, invisible pour une personne */
+.hp {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .entry-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

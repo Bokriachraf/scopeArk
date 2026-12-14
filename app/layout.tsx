@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import "./room.css";
+import "./diagnostic.css";
 import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {

@@ -40,9 +40,14 @@ export default function SiteHeader() {
             </button>
           </>
         ) : (
-          <Link href="/salle" className="nav-link">
-            Espace professeur
-          </Link>
+          <>
+            <Link href="/diagnostic" className="nav-link">
+              Demander un diagnostic
+            </Link>
+            <Link href="/salle" className="nav-link">
+              Espace professeur
+            </Link>
+          </>
         )}
       </nav>
     </header>

@@ -78,7 +78,7 @@ lib/
 
 ## Accès : uniquement avec un professeur
 
-Le diagnostic ne se passe plus seul. L'accueil (`/`) redirige vers `/salle`, l'**espace professeur** :
+Le diagnostic ne se passe plus seul. L'accueil (`/`) propose deux entrées : « Je suis professeur » (vers `/salle`, l'**espace professeur**) et « Je suis élève ou parent » (vers `/diagnostic`, voir plus bas). Côté professeur :
 
 1. Le professeur se connecte (email + mot de passe) ou **demande un compte**. Les comptes sont ceux
    de l'`auth-service` (SSO de Codalog) ; une demande crée un compte « en attente ».
@@ -93,6 +93,27 @@ Le diagnostic ne se passe plus seul. L'accueil (`/`) redirige vers `/salle`, l'*
 minute) publiée dans la présence de la salle. Les élèves la font vérifier par le serveur
 (`POST /api/room/verify`). Variables : `NEXT_PUBLIC_AUTH_URL` et `SCOPEARK_ROOM_SECRET`
 (voir `.env.example`).
+
+## Demande de diagnostic (élève ou parent)
+
+`/diagnostic` permet de demander un rendez-vous : prénom, pays, âge, numéro WhatsApp ou mobile
+(celui d'un parent pour un mineur), date et créneau souhaités, consentement à être recontacté.
+La date n'est qu'une préférence : un administrateur Codalog appelle, puis fixe le diagnostic.
+
+ScopeArk **ne stocke rien** et ne se connecte pas à la base de Codalog. Le formulaire appelle
+`POST /api/demande` (serveur ScopeArk) qui :
+
+1. écarte les robots (champ piège, limite de 8 demandes par heure et par IP, Turnstile si configuré) ;
+2. valide les champs ;
+3. transmet la demande au backend de Codalog (`POST /api/demandes-diagnostic`), signée en HMAC-SHA256
+   avec `SCOPEARK_LEAD_SECRET` (timestamp valable 5 minutes). Le backend refuse tout appel non signé.
+
+Côté Codalog, la demande devient un document `DemandeDiagnostic` (statuts : Nouvelle, Contactée,
+Planifiée, Réalisée, Sans réponse, Annulée), visible dans *Admin > Demandes de diagnostic* avec les
+boutons WhatsApp et Appeler. À l'ouverture du formulaire, ScopeArk réveille le backend (Render en veille).
+
+Variables : `CODALOG_API_URL`, `SCOPEARK_LEAD_SECRET` (identique des deux côtés), et facultativement
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` (voir `.env.example`).
 
 ## Catalogue de tests (pays, niveaux, sections)
 
