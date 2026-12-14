@@ -2,7 +2,17 @@ import type { PublicTest, TestDefinition } from "../types";
 import { toPublic } from "../questions";
 import { AVAILABLE_TEST_IDS } from "./countries";
 import { AGE_TESTS } from "./tests/age-bands";
+import { std1Sec } from "./tests/std-1sec-t1";
+import { std2Sciences, std2Info } from "./tests/std-2sec-t1-commun";
+import { std2Eco } from "./tests/std-2sec-t1-eco";
+import { std2Lettres } from "./tests/std-2sec-t1-lettres";
 import { std3Math } from "./tests/std-3sec-t1-math";
+import { std4Math } from "./tests/std-4sec-t1-math";
+import { std4Exp } from "./tests/std-4sec-t1-exp";
+import { std4Tech } from "./tests/std-4sec-t1-tech";
+import { std4Info } from "./tests/std-4sec-t1-info";
+import { std4Eco } from "./tests/std-4sec-t1-eco";
+import { std4Lettres } from "./tests/std-4sec-t1-lettres";
 import { std3Exp } from "./tests/std-3sec-t1-exp";
 import { std3Tech } from "./tests/std-3sec-t1-tech";
 import { std3Info } from "./tests/std-3sec-t1-info";
@@ -13,6 +23,11 @@ import { std3T2Exp } from "./tests/std-3sec-t2-exp";
 import { std3T2Tech } from "./tests/std-3sec-t2-tech";
 import { std3T2Info } from "./tests/std-3sec-t2-info";
 import { std3T2Eco } from "./tests/std-3sec-t2-eco";
+import { std4Math } from "./tests/std-4sec-t1-math";
+import { std4Exp } from "./tests/std-4sec-t1-exp";
+import { std4Tech } from "./tests/std-4sec-t1-tech";
+import { std4Info } from "./tests/std-4sec-t1-info";
+import { std4Eco } from "./tests/std-4sec-t1-eco";
 
 /**
  * Registre SERVEUR de tous les tests (avec leurs corrigés).
@@ -23,6 +38,20 @@ import { std3T2Eco } from "./tests/std-3sec-t2-eco";
  */
 const ALL: TestDefinition[] = [
   ...AGE_TESTS,
+  // 1ère année secondaire, 1er trimestre (tronc commun)
+  std1Sec,
+  // 4ème année secondaire, 1er trimestre
+  std4Math,
+  std4Exp,
+  std4Tech,
+  std4Info,
+  std4Eco,
+  std4Lettres,
+  // 2ème année secondaire, 1er trimestre
+  std2Sciences,
+  std2Info,
+  std2Eco,
+  std2Lettres,
   // 3ème année secondaire, 1er trimestre
   std3Math,
   std3Exp,
@@ -36,6 +65,12 @@ const ALL: TestDefinition[] = [
   std3T2Tech,
   std3T2Info,
   std3T2Eco,
+  // 4ème année secondaire, 1er trimestre (pas de test Lettres : absent du programme fourni)
+  std4Math,
+  std4Exp,
+  std4Tech,
+  std4Info,
+  std4Eco,
 ];
 
 const BY_ID = new Map(ALL.map((t) => [t.id, t]));

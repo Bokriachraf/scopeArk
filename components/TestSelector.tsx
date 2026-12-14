@@ -6,7 +6,7 @@ import {
   AGES,
   COUNTRIES,
   GROUP_LABELS,
-  SECTIONS,
+  sectionsFor,
   STANDARD_LEVELS,
   TRIMESTERS,
   describeSelection,
@@ -188,12 +188,12 @@ export default function TestSelector({
         </div>
       )}
 
-      {/* Étape 4 (Standard, 3ème et 4ème années) : section */}
+      {/* Étape 4 (Standard, 2ème à 4ème années) : section */}
       {info?.mode === "level" && levelObj?.hasSections && trimester && (
         <div className="field">
           4. Ta section
           <div className="choice-grid">
-            {SECTIONS.map((s) => {
+            {sectionsFor(levelObj).map((s) => {
               const id = resolveTestId({
                 country: "standard",
                 level: levelObj.id,

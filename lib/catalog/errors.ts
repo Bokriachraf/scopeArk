@@ -263,6 +263,59 @@ export const ERRORS = {
     notion: "Fonctions économiques : coût marginal (dérivée du coût) et profit maximal",
     goal: "Calculer 4 coûts marginaux et déterminer le profit maximal de 3 situations",
   },
+  // ----- 4ème année : réciproques, complexes avancés, isométries, primitives -----
+  fonctions_reciproques: {
+    label: "Erreur sur les fonctions réciproques",
+    notion: "Fonctions réciproques : (f⁻¹)'(b) = 1 / f'(a) avec f(a) = b, symétrie par rapport à y = x",
+    goal: "Calculer 5 dérivées de fonctions réciproques en identifiant d'abord a tel que f(a) = b",
+  },
+  complexes_trigo: {
+    label: "Erreur sur la forme trigonométrique ou exponentielle",
+    notion: "Complexes : module, argument (selon le quadrant) et forme exponentielle r·e^(iθ)",
+    goal: "Écrire 6 nombres complexes sous forme trigonométrique en plaçant d'abord le point dans le plan",
+  },
+  equations_complexes: {
+    label: "Erreur dans la résolution d'équations dans ℂ",
+    notion: "Équations dans ℂ : discriminant négatif, racines conjuguées, équations à coefficients complexes",
+    goal: "Résoudre 6 équations du second degré dans ℂ et vérifier chaque solution",
+  },
+  isometries: {
+    label: "Confusion sur les isométries, déplacements et antidéplacements",
+    notion: "Isométries du plan : conservation des distances, orientation, composition de symétries et rotations",
+    goal: "Classer 8 transformations (déplacement ou antidéplacement) et déterminer 4 composées",
+  },
+  primitives: {
+    label: "Erreur dans le calcul de primitives",
+    notion: "Primitives : formules usuelles, constante d'intégration et condition initiale",
+    goal: "Déterminer 8 primitives, dont 3 avec une condition initiale",
+  },
+  // ----- 2ème année secondaire -----
+  valeur_absolue: {
+    label: "Erreur sur la valeur absolue",
+    notion: "Valeur absolue : distance entre deux réels et intervalles associés",
+    goal: "Traduire 6 inégalités avec valeur absolue en intervalles",
+  },
+  vecteurs_barycentre: {
+    label: "Erreur sur les vecteurs ou le barycentre",
+    notion: "Vecteurs : colinéarité et barycentre pondéré",
+    goal: "Tester la colinéarité sur 5 couples et calculer 4 barycentres",
+  },
+  transformations: {
+    label: "Erreur sur les translations ou les homothéties",
+    notion: "Translations et homothéties : images et effet sur les longueurs",
+    goal: "Construire 6 images de points et de figures",
+  },
+  // ----- 1ère année secondaire -----
+  angles_cercle: {
+    label: "Erreur sur les angles dans le cercle",
+    notion: "Angle inscrit, angle au centre et arc intercepté",
+    goal: "Calculer des angles dans 6 configurations liées au cercle",
+  },
+  thales: {
+    label: "Erreur sur le théorème de Thalès",
+    notion: "Thalès et sa réciproque : rapports égaux et parallélisme",
+    goal: "Calculer 4 longueurs et prouver 3 parallélismes",
+  },
 } as const satisfies Record<string, ErrorInfo>;
 
 export type ErrorTag = keyof typeof ERRORS;
